@@ -31,7 +31,7 @@ list of essays follows in two columns, with the same letters as part heads.
   the two side edges faded into the jacket color.
 - Color: `#1E1F1E` with white text and `#A9A9A6` for the small print.
 - Type: Montserrat.
-- Spine: title, the letters A and Z, author.
+- Spine: title and author.
 - Back: one quotation from Book I. Flaps: the publisher's description, the six
   Books, the author note, the license.
 
