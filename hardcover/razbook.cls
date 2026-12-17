@@ -528,10 +528,11 @@
     \url{creativecommons.org/licenses/by-nc-sa/3.0}\par
     This two-volume print layout was made in 2026. It is not a publication
     of the Machine Intelligence Research Institute, and it is not for sale.
-    The text is that of the 2015 edition, taken from the \LaTeX{} version at
-    \url{github.com/jrincayc/rationality-ai-zombies}. The changes are a new
-    page design and the division into two volumes with continuous page
-    numbers. The layout files have the same license and are at
+    The text comes from the \LaTeX{} version at
+    \url{github.com/jrincayc/rationality-ai-zombies}, which lists its changes
+    to the 2015 edition. This layout adds a new page design and the division
+    into two volumes with continuous page numbers. The layout files have the
+    same license and are at
     \url{github.com/BaesTheorem/rationality-ai-zombies}.\par
     Source version: \input{version.tex}\par
     Set in \raz@typeface{} with Lua\LaTeX.\par}}

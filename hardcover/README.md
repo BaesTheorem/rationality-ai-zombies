@@ -153,6 +153,7 @@ sell copies.
   at 162 ppi or more.
 - `libertinus` only: one line is 6 pt too wide, and the essay number in the
   outer margin is in Lulu's 0.5 in safety margin on left pages.
+- Put the author note of the upstream front matter on the back flap.
 - Find the maximum length of the foil text on the spine in Lulu's cover
   step.
 - Write the procedure to get printed copies from Lulu after the first proof
