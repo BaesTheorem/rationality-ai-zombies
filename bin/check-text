@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compare the text of the hardcover PDFs with the upstream one-column PDF.
+"""Compare the text of the hardcover PDF with the upstream two-column PDF.
 
-    bin/check-text [design] [--omit-page N]
+    bin/check-text [--omit-page N]
 
-The two layouts come from the same source files. Thus the pages of the two
-volumes must show the same letters and digits as the pages of the upstream
+The two layouts come from the same source files. Thus the pages of the
+hardcover must show the same letters and digits as the pages of the upstream
 layout, each one the same number of times. The check finds text that the new
 class drops, prints two times, or prints with a wrong character.
 
@@ -15,7 +15,7 @@ The differences that it expects are the words "Part" and "Chapter" in the
 upstream headings, the word "Book" in the hardcover headings, and the page
 numbers that \\pageref prints.
 
---omit-page N removes page N of Volume II from the count. Use it to see that
+--omit-page N removes page N of the hardcover PDF from the count. Use it to see that
 the check fails when text is missing.
 """
 import collections
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TINYTEX = Path.home() / "Library/TinyTeX/bin/universal-darwin"
-UPSTREAM = "rationality_from_ai_to_zombies"
+UPSTREAM = "rationality_from_ai_to_zombies_2c"
 SOURCES = [
     "front_text.tex", "map_and_territory.tex", "change_mind.tex",
     "machine_in_ghost.tex", "mere_reality.tex", "mere_goodness.tex",
@@ -36,8 +36,8 @@ SOURCES = [
 ]
 # Crop boxes in points from the top left corner: x, y, width, height.
 # pdftotext keeps a character when its baseline is in the box.
-CROP_UPSTREAM = (0, 115, 612, 573)   # letter page, head at 106, foot at 702
-CROP_HARDCOVER = (0, 55, 432, 542)   # 6 x 9 in page, head at 47, foot at 605
+CROP_UPSTREAM = (0, 44, 612, 666)    # letter page, head at 34, foot at 726
+CROP_HARDCOVER = (0, 60, 612, 672)   # letter page, head at 54, foot at 743
 
 
 def environment():
@@ -55,7 +55,7 @@ def build_upstream():
         return out
     out.mkdir(parents=True, exist_ok=True)
     for run in (1, 2, 3):
-        print(f"LuaLaTeX run {run} (upstream one-column layout)")
+        print(f"LuaLaTeX run {run} (upstream two-column layout)")
         result = subprocess.run(
             ["lualatex", "-interaction=nonstopmode", f"-output-directory={out}",
              f"{UPSTREAM}.tex"],
@@ -126,13 +126,12 @@ def main():
         at = args.index("--omit-page")
         omit = int(args[at + 1])
         del args[at:at + 2]
-    design = args[0] if args else "garamond"
-    hard = ROOT / f"build/hardcover-{design}"
-    log = (hard / f"raz-{design}.log").read_text(encoding="utf-8", errors="replace")
+    hard = ROOT / "build/hardcover"
+    log = (hard / "rationality.log").read_text(encoding="utf-8", errors="replace")
     mark = {name: int(count) for name, count in re.findall(r"RAZSPLIT (\w+) (\d+)", log)}
-    missing = [m for m in ("volI", "textI", "volII", "textII", "end") if m not in mark]
+    missing = [m for m in ("text", "end") if m not in mark]
     if missing:
-        sys.exit(f"No page mark {missing} in the log. Run bin/build-hardcover {design} first.")
+        sys.exit(f"No page mark {missing} in the log. Run bin/build-hardcover first.")
 
     base = build_upstream()
     toc = (base / f"{UPSTREAM}.toc").read_text(encoding="utf-8", errors="replace")
@@ -147,28 +146,23 @@ def main():
         sys.exit(f"Page {preface} of the upstream PDF has no Preface heading.")
     up_text = up_text[heading.start():]
 
-    vol1, vol2 = hard / "rationality-vol1.pdf", hard / "rationality-vol2.pdf"
-    first2 = mark["textII"] - mark["volII"] + 1
-    last2 = mark["end"] - mark["volII"]
-    hard_text = page_text(vol1, mark["textI"] - mark["volI"] + 1,
-                          mark["volII"] - mark["volI"], CROP_HARDCOVER)
-    if not hard_text.lstrip().startswith("Preface"):
-        sys.exit("The text of Volume I does not start with the Preface.")
+    pdf = hard / "rationality.pdf"
+    first, last = mark["text"] + 1, mark["end"]
     if omit is None:
-        hard_text += "\n" + page_text(vol2, first2, last2, CROP_HARDCOVER)
+        hard_text = page_text(pdf, first, last, CROP_HARDCOVER)
     else:
-        print(f"Control: page {omit} of Volume II is not in the count.")
-        if omit > first2:
-            hard_text += "\n" + page_text(vol2, first2, omit - 1, CROP_HARDCOVER)
-        if omit < last2:
-            hard_text += "\n" + page_text(vol2, omit + 1, last2, CROP_HARDCOVER)
+        print(f"Control: page {omit} of the hardcover PDF is not in the count.")
+        hard_text = page_text(pdf, first, omit - 1, CROP_HARDCOVER)
+        hard_text += "\n" + page_text(pdf, omit + 1, last, CROP_HARDCOVER)
+    if not hard_text.lstrip().startswith("Preface"):
+        sys.exit("The text of the hardcover does not start with the Preface.")
 
-    up_only, hard_only = expected(base / f"{UPSTREAM}.aux", hard / f"raz-{design}.aux")
+    up_only, hard_only = expected(base / f"{UPSTREAM}.aux", hard / "rationality.aux")
     up_letters, hard_letters = letters(up_text), letters(hard_text)
     print(f"Upstream layout: {sum(up_letters.values()):,} letters and digits "
           f"on pages {preface} to {pages}.")
-    print(f"Hardcover ({design}): {sum(hard_letters.values()):,} letters and digits "
-          f"in the two volumes.")
+    print(f"Hardcover: {sum(hard_letters.values()):,} letters and digits "
+          f"on pages {first} to {last}.")
     up_letters.subtract(letters(up_only))
     hard_letters.subtract(letters(hard_only))
     delta = difference(hard_letters, up_letters)

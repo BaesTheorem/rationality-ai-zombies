@@ -86,11 +86,12 @@ https://github.com/jrincayc/rationality-ai-zombies/wiki
 
 Save and Finish, and you can order it.
 
-## Two-volume hardcover
+## Hardcover
 
-The folder `hardcover/` has a second print layout: two 6 x 9 inch volumes
-for a cloth hardcover with a dust jacket, with one LuaLaTeX class and three
-build scripts in `bin/`. See [hardcover/README.md](hardcover/README.md).
+The folder `hardcover/` has a second print layout: one US Letter volume in
+two columns for a cloth hardcover with a dust jacket, with one LuaLaTeX class
+and three build scripts in `bin/`. See [hardcover/README.md](hardcover/README.md)
+and [hardcover/DESIGN.md](hardcover/DESIGN.md).
 
 ## History and Purpose of Project
 

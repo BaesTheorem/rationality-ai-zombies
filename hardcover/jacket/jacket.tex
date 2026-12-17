@@ -1,16 +1,14 @@
-% Dust jacket for the Lulu linen-wrap hardcover, US Trade 6 x 9 in.
+% Dust jacket for the Lulu linen-wrap hardcover, US Letter 8.5 x 11 in.
 % Build from the repository root with bin/build-jacket, which sets:
-%   \razvol     1 or 2
 %   \razspine   spine width in inches, from Lulu's template for the page count
-%   \razstyle   stones, letters or bayes
 %   \razguides  1 shows the fold lines and live areas (not for print)
 %
 % Geometry (Lulu cover template, binding LW, theme lulu2), inches from the left:
-%   0.25 bleed | 3.375 back flap | 6.25 back cover | spine | 6.25 front cover |
-%   3.375 front flap | 0.25 bleed.  Height 9.75 = 9.25 cover + 2 x 0.25 bleed.
-\providecommand\razvol{1}
-\providecommand\razspine{1.875}
-\providecommand\razstyle{letters}
+%   0.25 bleed | 3.375 back flap | 8.75 back cover | spine | 8.75 front cover |
+%   3.375 front flap | 0.25 bleed.  Height 11.75 = 11.25 cover + 2 x 0.25 bleed.
+% The front panel is the cover of the 2015 e-book (Tim Woolley). The image
+% file comes from bin/build-jacket.
+\providecommand\razspine{1.625}
 \providecommand\razguides{0}
 \documentclass{article}
 \usepackage{fontspec}
@@ -19,101 +17,121 @@
 \usepackage{tikz}
 \usetikzlibrary{calc,fadings}
 \newlength\razW
-\setlength\razW{19.75in}
+\setlength\razW{24.75in}
 \addtolength\razW{\razspine in}
-\usepackage[paperwidth=\razW,paperheight=9.75in,margin=0in]{geometry}
+\usepackage[paperwidth=\razW,paperheight=11.75in,margin=0in]{geometry}
 \pagestyle{empty}
 \setlength\parindent{0pt}
 \setlength\topskip{0pt}
 \frenchspacing
 
-% ------------------------------------------------------------------- fonts
-\newfontfamily\garamond{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
-  ItalicFont=*-Italic,BoldFont=*-SemiBold,Numbers={Lining,Proportional},
-  Ligatures=TeX]
-\newfontfamily\garamondmed{EBGaramond}[Extension=.otf,UprightFont=*-Medium,
-  ItalicFont=*-MediumItalic,Numbers={Lining,Proportional},Ligatures=TeX]
-\newfontfamily\fira{FiraSans}[Extension=.otf,UprightFont=*-Regular,
-  ItalicFont=*-Italic,BoldFont=*-SemiBold,Ligatures=TeX]
-\newfontfamily\firalight{FiraSans}[Extension=.otf,UprightFont=*-Light,
-  ItalicFont=*-LightItalic,BoldFont=*-Medium,Ligatures=TeX]
 \newfontfamily\montserrat{Montserrat}[Extension=.otf,UprightFont=*-Regular,
   ItalicFont=*-Italic,BoldFont=*-Bold,Ligatures=TeX]
 \newfontfamily\montserratmed{Montserrat}[Extension=.otf,UprightFont=*-Medium,
   BoldFont=*-SemiBold,Ligatures=TeX]
 \newcommand\caps[2][120]{\textls[#1]{\MakeUppercase{#2}}}
-
-% -------------------------------------------------------------- the two volumes
-\ifnum\razvol=1
-  \newcommand\volnumeral{I}
-  \newcommand\volarabic{1}
-  \newcommand\volword{One}
-  \newcommand\volrange{A–N}
-  \newcommand\volbooks{Books I–III}
-  \newcommand\backquote{Your strength as a rationalist is your ability to be
-    more confused by fiction than by reality. If you are equally good at
-    explaining any outcome, you have zero knowledge.}
-  \newcommand\backquotesource{Book I, ``Your Strength as a Rationalist''}
-\else
-  \newcommand\volnumeral{II}
-  \newcommand\volarabic{2}
-  \newcommand\volword{Two}
-  \newcommand\volrange{O–Z}
-  \newcommand\volbooks{Books IV–VI}
-  \newcommand\backquote{The first virtue is curiosity. A burning itch to know
-    is higher than a solemn vow to pursue truth.}
-  \newcommand\backquotesource{Book V, ``The Twelve Virtues of Rationality''}
-\fi
-
-% Text of the publisher's description (intelligence.org/rationality-ai-zombies).
-\newcommand\blurbone{When human brains try to do things, they can run into some
-  very strange problems. Self-deception, confirmation bias, magical
-  thinking---it sometimes seems our ingenuity is boundless when it comes to
-  shooting ourselves in the foot.}
-\newcommand\blurbtwo{In \textit{Rationality: From AI to Zombies}, decision
-  theorist Eliezer Yudkowsky asks what a ``martial art'' of rationality would
-  look like, beginning with the basic fighting stance---the orientation toward
-  the world that lets us get the most bang for our cognitive buck, that best
-  positions us to understand and react to brains' strange acts of
-  self-destruction.}
-
-% The six books and their lettered parts. #1 = macro for one row:
-% {numeral}{letters}{title}{volume}
-\newcommand\bookrows[1]{%
-  #1{I}{A B C D}{Map and Territory}{1}%
-  #1{II}{E F G H I J K}{How to Actually Change Your Mind}{1}%
-  #1{III}{L M N}{The Machine in the Ghost}{1}%
-  #1{IV}{O P Q R S T}{Mere Reality}{2}%
-  #1{V}{U V W}{Mere Goodness}{2}%
-  #1{VI}{X Y Z}{Becoming Stronger}{2}}
+\definecolor{jbg}{HTML}{1E1F1E}
+\definecolor{jfg}{HTML}{FFFFFF}
+\definecolor{jdim}{HTML}{A9A9A6}
+\newcommand\jhead[1]{{\montserratmed\bfseries\fontsize{7.5}{11}\selectfont\caps{#1}}}
+\newcommand\bookline[2]{% numeral, title: a line with a hanging indent
+  {\hangindent=1em \hangafter=1 Book #1\enspace #2\par}}
 
 \begin{document}%
 \pgfmathsetmacro\S{\razspine}%
-\pgfmathsetmacro\W{19.75+\S}%
-\pgfmathsetmacro\xbf{0.25}%            back flap, left edge
+\pgfmathsetmacro\W{24.75+\S}%
 \pgfmathsetmacro\xbc{3.625}%           back cover, left edge (fold)
-\pgfmathsetmacro\xsp{9.875}%           spine, left edge (fold)
-\pgfmathsetmacro\xfc{9.875+\S}%        front cover, left edge (fold)
-\pgfmathsetmacro\xff{16.125+\S}%       front flap, left edge (fold)
-\pgfmathsetmacro\xend{19.5+\S}%        front flap, right edge
-\pgfmathsetmacro\xspc{9.875+\S/2}%     spine centre
-\pgfmathsetmacro\xfcc{13+\S}%          front cover centre
-\pgfmathsetmacro\xbcc{6.75}%           back cover centre
+\pgfmathsetmacro\xsp{12.375}%          spine, left edge (fold)
+\pgfmathsetmacro\xfc{12.375+\S}%       front cover, left edge (fold)
+\pgfmathsetmacro\xff{21.125+\S}%       front flap, left edge (fold)
+\pgfmathsetmacro\xspc{12.375+\S/2}%    spine centre
+\pgfmathsetmacro\xfcc{16.75+\S}%       front cover centre
+\pgfmathsetmacro\xbcc{8}%              back cover centre
 \pgfmathsetmacro\xbfc{1.875}%          back flap live area centre
-\pgfmathsetmacro\xffc{17.875+\S}%      front flap live area centre
+\pgfmathsetmacro\xffc{22.875+\S}%      front flap live area centre
 \noindent\begin{tikzpicture}[x=1in,y=1in,inner sep=0pt,outer sep=0pt]
-\useasboundingbox (0,0) rectangle (\W,9.75);
-\input{hardcover/jacket/style-\razstyle.tex}
+\useasboundingbox (0,0) rectangle (\W,11.75);
+\fill[jbg] (0,0) rectangle (\W,11.75);
+
+% ---- front cover: the image at its full height, 8.09 in wide, with its two
+% side edges faded into the jacket color
+\node[anchor=south] at (\xfcc,0)
+  {\includegraphics[height=11.75in]{images/cover_image.png}};
+\shade[left color=jbg,right color=jbg,path fading=east]
+  (\xfcc-4.06,0) rectangle (\xfcc-3.7,11.75);
+\shade[left color=jbg,right color=jbg,path fading=west]
+  (\xfcc+3.7,0) rectangle (\xfcc+4.06,11.75);
+
+% ---- spine
+\node[anchor=base,text=jfg] at (\xspc,10.2)
+  {\montserrat\bfseries\fontsize{11.5}{11.5}\selectfont\caps[120]{Rationality}};
+\node[anchor=base,text=jfg] at (\xspc,9.92)
+  {\montserrat\fontsize{6.2}{6.2}\selectfont\caps[260]{From AI to Zombies}};
+\node[anchor=base,text=jfg] at (\xspc,5.95)
+  {\montserrat\bfseries\fontsize{30}{30}\selectfont A};
+\draw[jfg,line width=0.6pt] (\xspc,5.72) -- (\xspc,5.38);
+\node[anchor=base,text=jfg] at (\xspc,4.9)
+  {\montserrat\bfseries\fontsize{30}{30}\selectfont Z};
+\node[anchor=base,text=jfg] at (\xspc,1.15)
+  {\montserratmed\fontsize{8.5}{8.5}\selectfont\caps[220]{Yudkowsky}};
+
+% ---- back cover
+\node[anchor=center,text width=5.4in,align=center,text=jfg] at (\xbcc,6.5) {%
+  \montserrat\fontsize{16}{27}\selectfont\hyphenpenalty=10000
+  Your strength as a rationalist is your ability to be more confused by
+  fiction than by reality. If you are equally good at explaining any
+  outcome, you have zero knowledge.\par\vskip 20pt
+  {\montserratmed\fontsize{7.5}{10}\selectfont
+    \caps[220]{Book I, ``Your Strength as a Rationalist''}}};
+
+% ---- front flap: text of the publisher's description
+% (intelligence.org/rationality-ai-zombies)
+\node[anchor=north,text width=2.25in,align=left,text=jfg] at (\xffc,10.9) {%
+  \montserrat\fontsize{9.2}{13.6}\selectfont\raggedright\hyphenpenalty=10000
+  When human brains try to do things, they can run into some very strange
+  problems. Self-deception, confirmation bias, magical thinking---it
+  sometimes seems our ingenuity is boundless when it comes to shooting
+  ourselves in the foot.\par\vskip 8pt
+  In \textit{Rationality: From AI to Zombies}, decision theorist Eliezer
+  Yudkowsky asks what a ``martial art'' of rationality would look like,
+  beginning with the basic fighting stance---the orientation toward the
+  world that lets us get the most bang for our cognitive buck, that best
+  positions us to understand and react to brains' strange acts of
+  self-destruction.\par};
+
+% ---- back flap
+\node[anchor=north,text width=2.25in,align=left,text=jfg] at (\xbfc,10.9) {%
+  \montserrat\fontsize{9.2}{13.6}\selectfont\raggedright\hyphenpenalty=10000
+  \jhead{The six books}\par\vskip 6pt
+  \bookline{I}{Map and Territory}
+  \bookline{II}{How to Actually Change Your Mind}
+  \bookline{III}{The Machine in the Ghost}
+  \bookline{IV}{Mere Reality}
+  \bookline{V}{Mere Goodness}
+  \bookline{VI}{Becoming Stronger}
+  \vskip 22pt
+  \jhead{The author}\par\vskip 6pt
+  Eliezer Yudkowsky is a Research Fellow at the Machine Intelligence
+  Research Institute.\par};
+\node[anchor=south,text width=2.25in,align=left,text=jdim] at (\xbfc,0.85) {%
+  \montserrat\fontsize{7}{9.8}\selectfont\raggedright\hyphenpenalty=10000
+  Text by Eliezer Yudkowsky, published in 2015 by the Machine Intelligence
+  Research Institute. Released under the Creative Commons
+  Attribution-NonCommercial-ShareAlike 3.0 Unported license.\par\vskip 4pt
+  Cover by Tim Woolley.\par\vskip 4pt
+  This print layout is not a publication of the Machine Intelligence
+  Research Institute. Not for sale.\par};
+
 \ifnum\razguides=1
   \begin{scope}[cyan,line width=0.4pt]
-    \foreach \x in {\xbc,\xsp,\xfc,\xff} \draw (\x,0) -- (\x,9.75);
-    \draw (0.25,0.25) rectangle (\W-0.25,9.5);
+    \foreach \x in {\xbc,\xsp,\xfc,\xff} \draw (\x,0) -- (\x,11.75);
+    \draw (0.25,0.25) rectangle (\W-0.25,11.5);
     \begin{scope}[magenta,dashed]
-      \draw (0.75,0.75) rectangle (3.0,9.0);
-      \draw (4.25,0.75) rectangle (9.375,9.0);
-      \draw (\xfc+0.5,0.75) rectangle (\xfc+5.625,9.0);
-      \draw (\xff+0.625,0.75) rectangle (\xff+2.875,9.0);
-      \draw (\xsp+0.125,0.75) rectangle (\xfc-0.125,9.0);
+      \draw (0.75,0.75) rectangle (3.0,11.0);
+      \draw (4.25,0.75) rectangle (11.875,11.0);
+      \draw (\xfc+0.5,0.75) rectangle (\xfc+8.125,11.0);
+      \draw (\xff+0.625,0.75) rectangle (\xff+2.875,11.0);
+      \draw (\xsp+0.125,0.75) rectangle (\xfc-0.125,11.0);
     \end{scope}
   \end{scope}
 \fi

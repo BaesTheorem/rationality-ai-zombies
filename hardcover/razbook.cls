@@ -1,27 +1,13 @@
 % razbook.cls
-% Book class for a two-volume 6 x 9 in hardcover of "Rationality: From AI to
-% Zombies". It replaces macros.tex and the preamble of the upstream main files.
-% Build with LuaLaTeX (see hardcover/README.md).
-%
-% Options
-%   garamond | charter | libertinus   type design (see hardcover/README.md)
-%   newpage | flow | runon            how an essay starts (default: newpage)
+% Book class for a one-volume US Letter hardcover of "Rationality: From AI to
+% Zombies", in two columns. It replaces macros.tex and the preamble of the
+% upstream main files. Build with LuaLaTeX (see hardcover/README.md and
+% hardcover/DESIGN.md).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{razbook}[2026/12/16 v0.1 Rationality: From AI to Zombies, 6 x 9 in]
-
-\newcommand*\raz@design{garamond}
-\DeclareOption{garamond}{\renewcommand*\raz@design{garamond}}
-\DeclareOption{charter}{\renewcommand*\raz@design{charter}}
-\DeclareOption{libertinus}{\renewcommand*\raz@design{libertinus}}
-% Essay starts: newpage (default), runon, or flow (same page when at least
-% \raz@flowlines lines remain on it).
-\newcommand*\raz@essaymode{newpage}
-\DeclareOption{newpage}{\renewcommand*\raz@essaymode{newpage}}
-\DeclareOption{runon}{\renewcommand*\raz@essaymode{runon}}
-\DeclareOption{flow}{\renewcommand*\raz@essaymode{flow}}
+\ProvidesClass{razbook}[2026/12/17 v0.2 Rationality: From AI to Zombies, US Letter]
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{memoir}}
 \ProcessOptions\relax
-\LoadClass[10pt,twoside,openright]{memoir}
+\LoadClass[10pt,twoside,openright,twocolumn]{memoir}
 
 \RequirePackage{etoolbox}
 \RequirePackage{amsmath}
@@ -34,13 +20,10 @@
 \RequirePackage{microtype}
 
 % ---------------------------------------------------------------- type sizes
-% \raz@pt body size, \raz@bl leading, \raz@lines lines in the type block.
-% The sizes give each design almost the same x-height.
-\newcommand*\raz@pt{11}
-\newcommand*\raz@bl{13.2}
-\newcommand*\raz@lines{40}
-\ifdefstring{\raz@design}{charter}{\renewcommand*\raz@pt{9.5}}{}
-\ifdefstring{\raz@design}{libertinus}{\renewcommand*\raz@pt{10.3}}{}
+% \raz@pt body size, \raz@bl leading, \raz@lines lines in a column.
+\newcommand*\raz@pt{10.5}
+\newcommand*\raz@bl{12.6}
+\newcommand*\raz@lines{52}
 
 % For tests of other sizes: \def\razpt{..}\def\razbl{..}\def\razlines{..}
 % before \documentclass.
@@ -77,16 +60,17 @@
 \renewcommand\Huge{\raz@fs\Huge{3.0}{2.5}}
 
 % --------------------------------------------------------------- page layout
-% Trim 6 x 9 in (432 x 648 pt). Lulu: 0.5 in safety margin on all sides and a
-% wider inside margin for a thick glued block.
-\setstocksize{9in}{6in}
+% Trim 8.5 x 11 in (612 x 792 pt). Lulu: 0.5 in safety margin on all sides.
+% The inside margin is 1 in for a thick glued block. Two columns of 233 pt.
+\setstocksize{11in}{8.5in}
 \settrimmedsize{\stockheight}{\stockwidth}{*}
 \settrims{0pt}{0pt}
-\settypeblocksize{\dimexpr\raz@lines\baselineskip\relax}{306pt}{*}
-\setlrmargins{81pt}{*}{*}          % spine 1.125 in, thus fore edge 0.625 in
-\setulmargins{64pt}{*}{*}
-\setheadfoot{\baselineskip}{18pt}
-\setheaderspaces{*}{13pt}{*}
+\settypeblocksize{\dimexpr\raz@lines\baselineskip\relax}{486pt}{*}
+\setlrmargins{72pt}{*}{*}
+\setulmargins{68pt}{*}{*}
+\setheadfoot{\baselineskip}{20pt}
+\setheaderspaces{*}{14pt}{*}
+\setcolsepandrule{20pt}{0pt}
 \checkandfixthelayout[lines]
 \setlength{\parindent}{1.1em}
 \setlength{\parskip}{0pt}
@@ -105,39 +89,15 @@
 % razbook.lua has the font feature razone (the figure one of EB Garamond)
 % and the node list functions for dashes and monospace paragraphs.
 \directlua{dofile(assert(kpse.find_file('razbook.lua', 'tex')))}
-\ifdefstring{\raz@design}{garamond}{%
-  \setmainfont{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
-    ItalicFont=*-Italic,BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic,
-    Numbers={OldStyle,Proportional},RawFeature=+razone]
-  \newfontfamily\razlining{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
-    ItalicFont=*-Italic,BoldFont=*-SemiBold,Numbers={Lining,Proportional}]
-  \newfontfamily\razdisplay{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
-    ItalicFont=*-Italic,BoldFont=*-Medium,Numbers={Lining,Proportional}]
-  \raz@fira\raz@inconsolata
-  \setmathfont{Garamond-Math.otf}[StylisticSet={7,9}]
-}{}
-\ifdefstring{\raz@design}{charter}{%
-  \setmainfont{XCharter}[Extension=.otf,UprightFont=*-Roman,
-    ItalicFont=*-Italic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic]
-  \newfontfamily\razlining{XCharter}[Extension=.otf,UprightFont=*-Roman,
-    ItalicFont=*-Italic,BoldFont=*-Bold]
-  \raz@fira\raz@inconsolata
-  \newfontfamily\razdisplay{FiraSans}[Extension=.otf,UprightFont=*-Light,
-    ItalicFont=*-LightItalic,BoldFont=*-SemiBold]
-  \setmathfont{XCharter-Math.otf}
-}{}
-\ifdefstring{\raz@design}{libertinus}{%
-  \setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,
-    ItalicFont=*-Italic,BoldFont=*-Semibold,BoldItalicFont=*-SemiboldItalic]
-  \newfontfamily\razlining{LibertinusSerif}[Extension=.otf,
-    UprightFont=*-Regular,ItalicFont=*-Italic,BoldFont=*-Semibold]
-  \setsansfont{LibertinusSans}[Extension=.otf,UprightFont=*-Regular,
-    ItalicFont=*-Italic,BoldFont=*-Bold]
-  \setmonofont{LibertinusMono-Regular.otf}[Scale=MatchLowercase,
-    Ligatures={NoCommon,NoRequired}]
-  \newfontfamily\razdisplay{LibertinusSerifDisplay-Regular.otf}
-  \setmathfont{LibertinusMath-Regular.otf}
-}{}
+\setmainfont{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
+  ItalicFont=*-Italic,BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic,
+  Numbers={OldStyle,Proportional},RawFeature=+razone]
+\newfontfamily\razlining{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
+  ItalicFont=*-Italic,BoldFont=*-SemiBold,Numbers={Lining,Proportional}]
+\newfontfamily\razdisplay{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
+  ItalicFont=*-Italic,BoldFont=*-Medium,Numbers={Lining,Proportional}]
+\raz@fira\raz@inconsolata
+\setmathfont{Garamond-Math.otf}[StylisticSet={7,9}]
 \DeclareMathOperator{\cov}{cov}
 % \Box is the provability operator in one essay. The kernel has only a stub.
 \AtBeginDocument{\renewcommand\Box{\mdlgwhtsquare}}
@@ -150,7 +110,7 @@
 
 % Break and justification settings for a narrow measure.
 \tolerance=600
-\emergencystretch=1.2em
+\emergencystretch=2em
 \hyphenpenalty=60
 \clubpenalty=10000
 \widowpenalty=10000
@@ -160,6 +120,7 @@
 % The longest compound of the book. LuaTeX does not hyphenate the parts of a
 % compound word, and no line can hold this one without a break in a part.
 \hyphenation{how{-}{}{-}to{-}{}{-}pro-gram{-}{}{-}a{-}{}{-}su-per-in-tel-li-gence}
+\hyphenation{anti{-}{}{-}re-duc-tion-ists Follow{-}{}{-}The{-}{}{-}Im-prob-a-bil-i-ty}
 
 % A paragraph in the monospace font is set ragged right (see razbook.lua).
 \newskip\raz@saverightskip
@@ -181,65 +142,88 @@
 \newcommand*\raz@booktitle{}
 \newcommand*\raz@headfont{\footnotesize}
 \makepagestyle{raz}
-\ifdefstring{\raz@design}{charter}{%
-  \makeevenhead{raz}{{\raz@headfont\sffamily\bfseries\thepage}\quad
-    {\raz@headfont\sffamily\leftmark}}{}{}
-  \makeoddhead{raz}{}{}{{\raz@headfont\sffamily\rightmark}\quad
-    {\raz@headfont\sffamily\bfseries\thepage}}
-}{%
-  \makeevenhead{raz}{\raz@headfont\razlining\thepage}
-    {\raz@headfont\scshape\MakeLowercase{\leftmark}}{}
-  \makeoddhead{raz}{}{\raz@headfont\itshape\rightmark}
-    {\raz@headfont\razlining\thepage}
-}
+\makeevenhead{raz}{\raz@headfont\razlining\thepage}
+  {\raz@headfont\scshape\MakeLowercase{\leftmark}}{}
+\makeoddhead{raz}{}{\raz@headfont\itshape\rightmark}
+  {\raz@headfont\razlining\thepage}
 \makepagestyle{razopen}
-\ifdefstring{\raz@design}{charter}{%
-  \makeevenfoot{razopen}{\raz@headfont\sffamily\bfseries\thepage}{}{}
-  \makeoddfoot{razopen}{}{}{\raz@headfont\sffamily\bfseries\thepage}
-}{%
-  \makeevenfoot{razopen}{}{\raz@headfont\razlining\thepage}{}
-  \makeoddfoot{razopen}{}{\raz@headfont\razlining\thepage}{}
-}
+\makeevenfoot{razopen}{}{\raz@headfont\razlining\thepage}{}
+\makeoddfoot{razopen}{}{\raz@headfont\razlining\thepage}{}
 \pagestyle{raz}
 \aliaspagestyle{chapter}{razopen}
 \aliaspagestyle{plain}{razopen}
 
-% ------------------------------------------------------- contents (per volume)
-% Entries go to the file with extension \raz@tocext, so that each volume has
-% its own table of contents from a single run.
-\newcommand*\raz@tocext{toc}
-\newcommand*\razusetoc[1]{\renewcommand*\raz@tocext{#1}}
-\newcommand\razcontents[1]{% #1 = file extension
-  \clearpage
+% ------------------------------------------------------------------ contents
+% The headings write three kinds of line to the .toc file. The contents read
+% that file two times: for the alphabet page (one row of part letters for
+% each Book) and for the full list.
+\newcommand*\raz@toc[1]{\addtocontents{toc}{#1}}
+\newcommand\razbookline[3]{}  % numeral, title, page
+\newcommand\razpartline[3]{}  % letter, title, page
+\newcommand\razessayline[3]{} % number, title, page
+
+% Alphabet page.
+\newtoks\raz@row
+\newcommand*\raz@rowhead{}
+\newcommand*\raz@flushrow{%
+  \ifx\raz@rowhead\@empty\else \expandafter\raz@setrow\raz@rowhead \fi
+  \global\raz@row{}}
+\newcommand\raz@setrow[3]{%
+  \par\noindent
+  \makebox[4.2em][r]{\small\razcaps{#1}\hskip 1.6em}%
+  \vtop{\hsize\dimexpr\linewidth-\leftskip-4.2em\relax \leftskip\z@
+    \parindent\z@
+    \leavevmode\hskip -0.75em\the\raz@row\par
+    \vskip 0.5\baselineskip
+    {\large\razdisplay\itshape #2}\par}%
+  \par\vskip 2.1\baselineskip}
+\newcommand\raz@letterbox[2]{% letter, page
+  \vtop{\hbox to 3.3em{\hfil\fontsize{34}{34}\selectfont\razdisplay
+      \smash{#1}\vphantom{A}\hfil}%
+    \vskip 0.75\baselineskip
+    \hbox to 3.3em{\hfil\footnotesize\razlining #2\hfil}}}
+\newcommand\razalphabet{%
+  \clearpage \thispagestyle{empty}%
+  \null\vskip 0.03\textheight
+  \begin{center}{\Large\razdisplay\razcaps{Contents}\par}\end{center}
+  \vskip 2.6\baselineskip
+  \begingroup
+  \leftskip 0.21\textwidth
+  \renewcommand\razbookline[3]{\raz@flushrow \gdef\raz@rowhead{{##1}{##2}{##3}}}%
+  \renewcommand\razpartline[3]{%
+    \global\raz@row\expandafter{\the\raz@row \raz@letterbox{##1}{##3}}}%
+  \gdef\raz@rowhead{}\global\raz@row{}%
+  \@input{\jobname.toc}%
+  \raz@flushrow
+  \endgroup
+  \vfill
+  \begin{center}\small\itshape Twenty-six sequences in six books.
+    The number below a letter is its first page.\par\end{center}
+  \clearpage}
+
+% Full list, in two columns.
+\newcommand\razcontents{%
   \thispagestyle{razopen}%
   \markboth{Contents}{Contents}%
-  \raz@fronthead{Contents}%
   \begingroup
-  \parindent\z@ \parskip\z@
-  \@starttoc{#1}%
+  \small \parindent\z@ \parskip\z@ \raggedbottom
+  \rightskip 2.2em \parfillskip -2.2em plus 1fil
+  \renewcommand\razbookline[3]{%
+    \par\addvspace{1.6\baselineskip}%
+    {\rightskip\z@ plus 1fil \leftskip\z@ plus 1fil \parfillskip\z@
+      \razcaps{Book ##1}\par\nobreak\vskip 0.2\baselineskip
+      {\large\razdisplay ##2}\par}\nobreak\vskip 0.3\baselineskip}%
+  \renewcommand\razpartline[3]{%
+    \par\addvspace{1.0\baselineskip}%
+    \noindent\makebox[2.1em][l]{\Large\razdisplay ##1}%
+    {\itshape ##2}\nobreak\hfill\nobreak\hbox to 2.2em{\hfil\razlining ##3}\par
+    \nobreak\vskip 0.25\baselineskip}%
+  \renewcommand\razessayline[3]{%
+    \par\noindent\hangindent 2.1em \hangafter 1
+    \makebox[2.1em][l]{\razlining ##1}##2\nobreak\hfill\nobreak
+    \hbox to 2.2em{\hfil\razlining ##3}\par}%
+  \@starttoc{toc}%
   \endgroup}
-\setlength{\cftbeforepartskip}{1.4\baselineskip}
-\setlength{\cftbeforechapterskip}{0.8\baselineskip}
-\setlength{\cftbeforesectionskip}{0pt}
-\renewcommand{\cftpartfont}{\normalfont\normalsize\scshape}
-\renewcommand{\cftpartpagefont}{\normalfont\razlining}
-\renewcommand{\cftpartleader}{\hfill}
-\renewcommand{\cftpartafterpnum}{\par\nobreak}
-\renewcommand{\cftchapterfont}{\normalfont\itshape}
-\renewcommand{\cftchapterpagefont}{\normalfont\razlining}
-\renewcommand{\cftchapterleader}{\hfill}
-\renewcommand{\cftchapterafterpnum}{\par\nobreak\vskip 0.2\baselineskip}
-\renewcommand{\cftsectionfont}{\normalfont\small}
-\renewcommand{\cftsectionpagefont}{\normalfont\small\razlining}
-\renewcommand{\cftsectionleader}{\hfill}
-\setlength{\cftpartnumwidth}{2.4em}
-\setlength{\cftchapterindent}{0pt}
-\setlength{\cftchapternumwidth}{2.4em}
-\setlength{\cftsectionindent}{0pt}
-\setlength{\cftsectionnumwidth}{2.4em}
-\setrmarg{3.6em}
-\setpnumwidth{2.4em}
-\setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{1}
 
 % ------------------------------------------------------------------ headings
@@ -250,115 +234,57 @@
 \renewcommand\thesection{\arabic{mysection}}
 \renewcommand\thefigure{\arabic{mysection}.\arabic{figure}}
 
-\ifdefstring{\raz@design}{garamond}{%
-  \newcommand\raz@bookdivider[2]{%
-    \null\vskip 0.22\textheight
-    \begin{center}
-      {\large\razcaps{Book #1}\par}
-      \vskip 1.6\baselineskip
-      {\Huge\razdisplay #2\par}
-    \end{center}}
-  \newcommand\raz@seqdivider[2]{%
-    \null\vskip 0.24\textheight
-    \begin{center}
-      {\fontsize{54}{54}\selectfont\razdisplay #1\par}
-      \vskip 2.2\baselineskip
-      {\LARGE\razdisplay\itshape #2\par}
-    \end{center}}
-  \newcommand\raz@essayhead[2]{%
-    \begin{center}
-      \ifblank{#1}{}{{\large\razlining #1\par}\vskip 0.5\baselineskip}
-      {\Large\razdisplay\raggedright\centering #2\par}
-    \end{center}}
-  \newcommand\raz@fronthead[1]{%
-    \begin{center}{\Large\razdisplay #1\par}\end{center}
-    \vskip 1.5\baselineskip}
-}{}
-\ifdefstring{\raz@design}{charter}{%
-  \newcommand\raz@bookdivider[2]{%
-    \null\vskip 0.18\textheight
-    {\raggedright
-      {\small\sffamily\bfseries\razcaps{Book #1}\par}
-      \vskip 0.8\baselineskip
-      \hrule height 1.2pt
-      \vskip 1.3\baselineskip
-      {\Huge\razdisplay #2\par}}}
-  \newcommand\raz@seqdivider[2]{%
-    \null\vskip 0.18\textheight
-    {\raggedright
-      {\fontsize{72}{72}\selectfont\razdisplay\bfseries #1\par}
-      \vskip 1.4\baselineskip
-      {\LARGE\razdisplay #2\par}}}
-  \newcommand\raz@essayhead[2]{%
-    {\raggedright
-      \ifblank{#1}{}{{\large\sffamily\bfseries #1\par}\vskip 0.25\baselineskip}
-      {\Large\sffamily\bfseries #2\par}}
-    \vskip 0.9\baselineskip}
-  \newcommand\raz@fronthead[1]{%
-    {\raggedright\Large\sffamily\bfseries #1\par}
-    \vskip 1.6\baselineskip}
-}{}
-\ifdefstring{\raz@design}{libertinus}{%
-  \newcommand\raz@bookdivider[2]{%
-    \null\vskip 0.3\textheight
-    {\raggedleft
-      {\normalsize\razcaps{Book #1}\par}
-      \vskip 1.2\baselineskip
-      {\Huge\razdisplay #2\par}}}
-  \newcommand\raz@seqdivider[2]{%
-    \null\vskip 0.3\textheight
-    {\raggedleft
-      {\fontsize{60}{60}\selectfont\razdisplay #1\par}
-      \vskip 1.6\baselineskip
-      {\LARGE\razdisplay #2\par}}}
-  \newcommand\raz@essayhead[2]{%
-    {\raggedright
-      \ifblank{#1}{}{\makebox[0pt][r]{\Large\razdisplay #1\hskip 1em}}%
-      {\Large\razdisplay #2\par}}
-    \vskip 1.1\baselineskip}
-  \newcommand\raz@fronthead[1]{%
-    {\raggedright\Large\razdisplay #1\par}
-    \vskip 1.6\baselineskip}
-}{}
+\newcommand\raz@bookdivider[2]{%
+  \null\vskip 0.26\textheight
+  \begin{center}
+    {\Large\razcaps{Book #1}\par}
+    \vskip 2\baselineskip
+    {\fontsize{38}{44}\selectfont\razdisplay #2\par}
+  \end{center}}
+\newcommand\raz@seqdivider[2]{%
+  \vskip 2.5\baselineskip
+  \begin{center}
+    {\fontsize{60}{60}\selectfont\razdisplay #1\par}
+    \vskip 1.6\baselineskip
+    {\LARGE\razdisplay\itshape #2\par}
+  \end{center}
+  \vskip 3\baselineskip}
+\newcommand\raz@essayhead[2]{%
+  \begin{center}
+    \ifblank{#1}{}{{\large\razlining #1\par}\vskip 0.3\baselineskip}
+    {\Large\razdisplay\raggedright\centering #2\par}
+  \end{center}}
 
+% A Book starts with a divider on a right page. The left page after it is
+% empty.
 \renewcommand\part[1]{%
   \cleardoublepage
+  \onecolumn
   \thispagestyle{empty}%
   \refstepcounter{part}%
-  \addcontentsline{\raz@tocext}{part}{\protect\numberline{\thepart}#1}%
+  \raz@toc{\protect\razbookline{\thepart}{#1}{\thepage}}%
   \renewcommand*\raz@booktitle{#1}%
   \markboth{#1}{#1}%
   \raz@bookdivider{\thepart}{#1}%
-  \cleardoublepage}
-\renewcommand\chapter[1]{%
   \cleardoublepage
-  \thispagestyle{empty}%
+  \twocolumn}
+% A lettered part starts on a new page with a head across the two columns.
+\renewcommand\chapter[1]{%
   \refstepcounter{chapter}%
-  \addcontentsline{\raz@tocext}{chapter}{\protect\numberline{\thechapter}#1}%
-  \raz@seqdivider{\thechapter}{#1}%
-  \cleardoublepage}
-
-\newcommand*\raz@flowlines{16}
-\ifdefined\razflowlines \let\raz@flowlines\razflowlines \fi
-\newcommand*\raz@newpagestart{%
-  \clearpage
+  \twocolumn[\raz@seqdivider{\thechapter}{#1}]%
   \thispagestyle{razopen}%
-  \null\vskip 1.2\baselineskip}
-\newcommand*\raz@samepagestart[1]{% #1 = lines that must remain on the page
+  \raz@toc{\protect\razpartline{\thechapter}{#1}{\thepage}}}
+
+% An essay starts in the column of the essay before it when 9 lines remain.
+\newcommand*\raz@essaybreak{%
   \par
   \ifdim\pagetotal>\z@
-    \ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\baselineskip
-      \raz@newpagestart
+    \ifdim\dimexpr\pagegoal-\pagetotal\relax<9\baselineskip
+      \newpage
     \else
-      \addvspace{2.6\baselineskip}%
+      \addvspace{1.6\baselineskip \@plus 3\p@}%
     \fi
-  \else
-    \raz@newpagestart
   \fi}
-\newcommand*\raz@essaybreak{%
-  \ifdefstring{\raz@essaymode}{newpage}{\raz@newpagestart}{}%
-  \ifdefstring{\raz@essaymode}{runon}{\raz@samepagestart{9}}{}%
-  \ifdefstring{\raz@essaymode}{flow}{\raz@samepagestart{\raz@flowlines}}{}}
 \newcommand*\raz@afterhead{\par\nobreak\@afterindentfalse\@afterheading}
 
 % Numbered essay.
@@ -366,7 +292,7 @@
   \raz@essaybreak
   \refstepcounter{mysection}%
   \setcounter{footnote}{0}\setcounter{figure}{0}%
-  \addcontentsline{\raz@tocext}{section}{\protect\numberline{\themysection}#1}%
+  \raz@toc{\protect\razessayline{\themysection}{#1}{\thepage}}%
   \markright{#1}%
   \raz@essayhead{\themysection}{#1}%
   \raz@afterhead}
@@ -377,7 +303,7 @@
 \newcommand{\mysectionnn}[1]{%
   \raz@essaybreak
   \setcounter{footnote}{0}%
-  \addcontentsline{\raz@tocext}{section}{\protect\numberline{}#1}%
+  \raz@toc{\protect\razessayline{}{#1}{\thepage}}%
   \raz@marks{#1}%
   \raz@essayhead{}{#1}%
   \ifraz@backmatter \par\nobreak\raz@biblayout \else \raz@afterhead \fi}
@@ -385,7 +311,7 @@
 \newcommand{\mysectiontwo}[2]{%
   \raz@essaybreak
   \setcounter{footnote}{0}%
-  \addcontentsline{\raz@tocext}{section}{\protect\numberline{}#1}%
+  \raz@toc{\protect\razessayline{}{#1}{\thepage}}%
   \raz@marks{#1}%
   \begingroup
   \renewcommand\newline{\par\vskip 0.35\baselineskip\normalsize\normalfont\itshape}%
@@ -395,8 +321,6 @@
 
 \setsecnumdepth{section}
 \setsubsecheadstyle{\normalfont\normalsize\itshape\raggedright}
-\ifdefstring{\raz@design}{charter}{%
-  \setsubsecheadstyle{\normalfont\small\sffamily\bfseries\raggedright}}{}
 \setbeforesubsecskip{-1.3\baselineskip \@plus -2pt \@minus -1pt}
 \setaftersubsecskip{0.5\baselineskip}
 
@@ -433,23 +357,24 @@
 % memoir has a comment environment. The source uses \comment{n} for the
 % note numbers of the e-book, which this edition does not print.
 \renewcommand{\comment}[1]{}
-\newcommand{\whencolumns}[2]{#1}
-% A display that is too wide for this measure in its one-column form.
+% The source has a second form of some displays for a column of the
+% upstream two-column layout. That column is 4 pt narrower than this one.
+\newcommand{\whencolumns}[2]{#2}
 \newcommand{\whennarrow}[2]{#2}
 % The interior prints in black only. The six colored words of the source
 % (the Stroop examples) become two grays.
 \definecolor{red}{gray}{0.35}
 \definecolor{green}{gray}{0.55}
 
-% Images: the source gives a scale for a 345 pt measure. Keep the proportion
-% and never let an image be wider than the line. An image that starts a
+% Images: the source gives a scale for a 345 pt measure, and the upstream
+% two-column layout uses half of it. Never let an image be wider than the line. An image that starts a
 % paragraph of normal text stands alone in the source, so it goes in the center.
 \newcommand*\raz@graphic[2]{% #1 scale for the upstream measure, #2 file
   \ifvmode
     \ifdim\parindent>\z@ \noindent\hfil \else \leavevmode \fi
   \fi
   \begingroup
-  \setbox\z@\hbox{\includegraphics[scale=\fpeval{#1*306/345}]{#2}}%
+  \setbox\z@\hbox{\includegraphics[scale=\fpeval{#1*0.5}]{#2}}%
   \ifdim\wd\z@>\linewidth
     \includegraphics[width=\linewidth]{#2}%
   \else
@@ -466,55 +391,38 @@
 \newcommand{\myfigurec}[3]{%
   \begin{figure}[htbp]\centering\mygraphics{#1}\caption{#3}\label{#2}\end{figure}}
 
-% ------------------------------------------------------ volumes, front matter
-% One run sets the two volumes. The page numbers continue from Volume I to
-% Volume II. \razsplitmark writes the number of pages before each volume to
-% the log, and bin/build-hardcover divides the PDF at those pages.
+% -------------------------------------------------------------- front matter
+% \razsplitmark writes the number of pages before a point to the log.
+% bin/check-text reads the text from the mark "text" on.
 \newcommand*\razsplitmark[1]{%
   \typeout{RAZSPLIT #1 \the\ReadonlyShipoutCounter}}
-\newcounter{razsavedpage}
-\setcounter{razsavedpage}{1}
-\newcommand*\raz@align{\centering}
-\ifdefstring{\raz@design}{charter}{\renewcommand*\raz@align{\raggedright}}{}
-\ifdefstring{\raz@design}{libertinus}{\renewcommand*\raz@align{\raggedleft}}{}
-\newcommand*\raz@typeface{EB Garamond}
-\ifdefstring{\raz@design}{charter}{\renewcommand*\raz@typeface{XCharter and Fira Sans}}{}
-\ifdefstring{\raz@design}{libertinus}{\renewcommand*\raz@typeface{Libertinus Serif}}{}
 
 \newcommand\raz@halftitle{%
-  \null\vskip 0.2\textheight
-  {\raz@align
-    {\LARGE\razdisplay Rationality\par}
-    \vskip 0.5\baselineskip
-    {\normalsize\itshape From AI to Zombies\par}}}
-\newcommand\raz@setpage{%
-  \null\vskip 0.2\textheight
-  {\raz@align\small
-    {\razcaps{Volume I}\par}\vskip 0.5\baselineskip
-    Book I\quad Map and Territory\par
-    Book II\quad How to Actually Change Your Mind\par
-    Book III\quad The Machine in the Ghost\par
-    \vskip 1.5\baselineskip
-    {\razcaps{Volume II}\par}\vskip 0.5\baselineskip
-    Book IV\quad Mere Reality\par
-    Book V\quad Mere Goodness\par
-    Book VI\quad Becoming Stronger\par}}
-\newcommand\raz@titlepage[2]{% #1 volume numeral, #2 the books in the volume
-  \null\vskip 0.1\textheight
-  {\raz@align
-    {\fontsize{40}{44}\selectfont\razdisplay Rationality\par}
-    \vskip 0.9\baselineskip
-    {\Large\razdisplay\itshape From AI to Zombies\par}
-    \vskip 3.2\baselineskip
-    {\large\razdisplay Eliezer Yudkowsky\par}
-    \vfill
-    {\normalsize\razcaps{Volume #1}\par}
+  \null\vskip 0.22\textheight
+  {\centering
+    {\Huge\razdisplay Rationality\par}
     \vskip 0.8\baselineskip
-    {\normalsize\itshape #2\par}
-    \vskip 0.05\textheight}}
+    {\large\itshape From AI to Zombies\par}}}
+\newcommand\raz@titlepage{%
+  \null\vskip 0.12\textheight
+  {\centering
+    {\fontsize{58}{62}\selectfont\razdisplay Rationality\par}
+    \vskip 1.4\baselineskip
+    {\LARGE\razdisplay\itshape From AI to Zombies\par}
+    \vskip 5\baselineskip
+    {\Large\razdisplay Eliezer Yudkowsky\par}
+    \vfill
+    {\small\razcaps{Map and Territory}\par\vskip 0.35\baselineskip
+     \razcaps{How to Actually Change Your Mind}\par\vskip 0.35\baselineskip
+     \razcaps{The Machine in the Ghost}\par\vskip 0.35\baselineskip
+     \razcaps{Mere Reality}\par\vskip 0.35\baselineskip
+     \razcaps{Mere Goodness}\par\vskip 0.35\baselineskip
+     \razcaps{Becoming Stronger}\par}
+    \vskip 0.06\textheight}}
 \newcommand\raz@copyrightpage{%
   \null\vfill
-  {\footnotesize\raggedright\parindent\z@\parskip 0.7\baselineskip
+  {\small\raggedright\parindent\z@\parskip 0.7\baselineskip
+    \hsize 0.62\textwidth
     \textit{Rationality: From AI to Zombies}\\ by Eliezer Yudkowsky\par
     Published in 2015 as an e-book by the Machine Intelligence Research
     Institute, Berkeley 94704, United States of America.\\
@@ -526,58 +434,39 @@
     Attribution-NonCommercial-ShareAlike 3.0 Unported license
     (CC BY-NC-SA 3.0).\\
     \url{creativecommons.org/licenses/by-nc-sa/3.0}\par
-    This two-volume print layout was made in 2026. It is not a publication
+    The jacket shows the cover of the 2015 e-book, by Tim Woolley.\par
+    This hardcover layout was made in 2026. It is not a publication
     of the Machine Intelligence Research Institute, and it is not for sale.
     The text comes from the \LaTeX{} version at
     \url{github.com/jrincayc/rationality-ai-zombies}, which lists its changes
-    to the 2015 edition. This layout adds a new page design and the division
-    into two volumes with continuous page numbers. The layout files have the
-    same license and are at
+    to the 2015 edition. This layout adds a new page design. The layout
+    files have the same license and are at
     \url{github.com/BaesTheorem/rationality-ai-zombies}.\par
     Source version: \input{version.tex}\par
-    Set in \raz@typeface{} with Lua\LaTeX.\par}}
+    Set in EB Garamond with Lua\LaTeX.\par}}
 
-% \razvolume{numeral}{contents file extension}{books in the volume}
-\newcommand\razvolume[3]{%
-  \cleardoublepage
-  \razsplitmark{vol#1}%
-  \setcounter{razsavedpage}{\value{page}}%
-  \razusetoc{#2}%
-  \renewcommand*\raz@booktitle{}%
+% Half title, title, copyright page, alphabet page, contents. Roman page
+% numbers to the end of the introduction.
+\newcommand\razfront{%
+  \onecolumn
   \pagenumbering{roman}%
   \pagestyle{empty}%
-  \raz@halftitle \clearpage
-  \raz@setpage \clearpage
-  \raz@titlepage{#1}{#3}\clearpage
+  \raz@halftitle \cleardoublepage
+  \raz@titlepage \clearpage
   \raz@copyrightpage \cleardoublepage
-  \pagestyle{raz}}
-% The first page of the body of a volume. The arabic numbers continue.
+  \razalphabet
+  \pagestyle{raz}%
+  \cleardoublepage
+  \twocolumn[\vskip 2\baselineskip
+    \begin{center}{\LARGE\razdisplay Contents\par}\end{center}
+    \vskip 2\baselineskip]%
+  \razcontents}
+% The first page of Book I has the arabic number 1.
 \newcommand\razbody{%
   \cleardoublepage
-  \pagenumbering{arabic}%
-  \setcounter{page}{\value{razsavedpage}}}
-\newcommand\razend{\cleardoublepage\razsplitmark{end}}
-% A short list of the books and parts of the other volume.
-\newcommand\raz@outlinehead[1]{%
-  \par\addvspace{2.2\baselineskip}%
-  {\raz@align\small\razcaps{#1}\par}%
-  \nobreak\vskip 0.3\baselineskip}
-\newcommand\razoutline[2]{% #1 heading, #2 contents file extension
-  \raz@outlinehead{#1}%
-  \begingroup
-  \c@tocdepth\z@ \parindent\z@ \parskip\z@
-  \@input{\jobname.#2}%
-  \endgroup}
-% \@starttoc empties the contents file when it opens it for output. Thus the
-% outline of Volume I that Volume II shows must be set before that moment.
-\newsavebox\raz@outlinebox
-\newcommand\razsaveoutline[1]{% #1 contents file extension
-  \global\setbox\raz@outlinebox\vbox{%
-    \hsize\textwidth \c@tocdepth\z@ \parindent\z@ \parskip\z@
-    \@input{\jobname.#1}}}
-\newcommand\razsavedoutline[1]{% #1 heading
-  \raz@outlinehead{#1}%
-  \unvbox\raz@outlinebox}
+  \pagenumbering{arabic}}
+% Lulu needs an even page count.
+\newcommand\razend{\clearpage\razsplitmark{end}\cleardoublepage}
 
 % Back matter: the bibliography has entries with a hanging indent.
 \newcommand*\raz@biblayout{%
