@@ -116,6 +116,48 @@ Measured on 2026-12-17 through Lulu's public price API and cover template API.
 The license is CC BY-NC-SA 3.0, so set the Lulu project to private and do not
 sell copies.
 
+## Order a copy from Lulu
+
+These steps come from Lulu's help pages and from the measurements above. No
+order has confirmed them, and the names in Lulu's form can be different.
+
+1. Build the two files and make sure that all checks show `ok`:
+
+       bin/build-hardcover
+       bin/check-text
+       bin/build-jacket 604
+
+   If the page count is not 604, give `bin/build-jacket` the new count. The
+   spine width changes with the page count.
+2. Sign in at <https://www.lulu.com> and start a new print book project.
+3. On the start page, enter the title "Rationality: From AI to Zombies".
+   Select the goal that prints the book for you only (not the one that sells
+   it), so that the project stays private.
+4. On the copyright step, enter the author "Eliezer Yudkowsky". Select the
+   Creative Commons license Attribution-NonCommercial-ShareAlike. The book
+   needs no ISBN.
+5. Upload `build/hardcover/rationality.pdf` as the interior. Lulu shows the
+   page count: it must be 604.
+6. Select these book options:
+   - size: US Letter (8.5 x 11 in)
+   - interior color: black and white, standard
+   - paper: 60# cream
+   - binding: hardcover, linen wrap with dust jacket
+   - linen: black
+   - foil stamp: gold
+7. Enter the foil text for the spine when the form asks for it, for example
+   "RATIONALITY" and "YUDKOWSKY".
+8. In the cover step, select the upload of one cover file and upload
+   `build/jacket/jacket.pdf`. Lulu must show a spine width of 1.625 in and
+   must accept the dimensions (26.375 x 11.75 in).
+9. Examine Lulu's preview of the interior and the jacket. Make sure that no
+   text is cut off at an edge or a fold.
+10. Complete the project, then order one copy as a proof. Read the proof
+    before you order more copies.
+
+Lulu can show a warning for small type or for image resolution. The jacket art
+has 255 ppi, which is less than the 300 ppi that Lulu recommends.
+
 ## Open items
 
 - Read the proof for widows, orphans, column ends of unequal height and page
@@ -123,5 +165,4 @@ sell copies.
 - The front image of the jacket prints at 255 ppi.
 - Find the maximum length of the foil text on the spine in Lulu's cover
   step.
-- Write the procedure to get printed copies from Lulu after the first proof
-  copy.
+- Correct the order steps after the first order.
