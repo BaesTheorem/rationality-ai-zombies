@@ -196,9 +196,6 @@
   \@input{\jobname.toc}%
   \raz@flushrow
   \endgroup
-  \vfill
-  \begin{center}\small\itshape Twenty-six sequences in six books.
-    The number below a letter is its first page.\par\end{center}
   \clearpage}
 
 % Full list, in two columns.
