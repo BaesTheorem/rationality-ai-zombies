@@ -1,0 +1,71 @@
+#!/bin/zsh
+# Build the dust jacket of one volume.
+#
+#   bin/build-jacket <style> <volume> <pages> [guides]
+#
+# style:   stones, letters or bayes
+# volume:  1 or 2
+# pages:   page count of the interior PDF of that volume
+# guides:  1 draws the fold lines and live areas (for a check, not for print)
+#
+# The spine width comes from Lulu's cover template for that page count. The
+# script downloads the template once and keeps it in build/lulu/.
+emulate -L zsh
+setopt err_return pipe_fail
+here=${0:A:h}
+root=${here:h}
+cd $root
+[[ -d $HOME/Library/TinyTeX/bin/universal-darwin ]] && PATH=$HOME/Library/TinyTeX/bin/universal-darwin:$PATH
+style=${1:?style}; vol=${2:?volume}; pages=${3:?pages}; guides=${4:-0}
+mkdir -p build/lulu build/jacket
+
+tpl=build/lulu/lw-6x9-$pages-template.pdf
+if [[ ! -s $tpl ]]; then
+  curl -sfL -m 40 -A 'Mozilla/5.0' -H 'Origin: https://www.lulu.com' \
+    "https://api.lulu.com/cover/api/v1/template/?binding_type=LW&mode=full&interior_height=9&interior_width=6&num_pages=$pages&pages_per_inch=444&target=print&theme=lulu2" \
+    -o $tpl.part || { print "No template from Lulu (offline?). Try again later."; return 1 }
+  mv $tpl.part $tpl
+fi
+# The template draws in units of 0.1 pt. The spine box starts at 9.875 in.
+qpdf --qdf --object-streams=disable $tpl build/lulu/.tpl.qdf 2>/dev/null || true
+spine=$(python3 -I -c "
+import re,sys
+s=open('build/lulu/.tpl.qdf','rb').read().decode('latin-1')
+m=re.search(r'\b7110 180 ([\d.]+) 6660 re',s)
+print(float(m.group(1))/720 if m else '')")
+rm -f build/lulu/.tpl.qdf
+[[ -n $spine ]] || { print "Cannot read the spine width from $tpl"; return 1 }
+tw=$(pdfinfo $tpl | awk '/^Page size/{print $3}')
+th=$(pdfinfo $tpl | awk '/^Page size/{print $5}')
+
+if [[ $style == stones && ! -s build/jacket/front-stones.jpg ]]; then
+  # The e-book cover is 2065 x 3000 px. The panel with bleed is 6.25 x 9.75 in,
+  # thus 2065 x 3222 px. Mirror 111 px at the top and the bottom; that part is
+  # in the bleed and the turn of the jacket.
+  magick images/cover_image.png -virtual-pixel mirror \
+    -set option:distort:viewport 2065x3222+0-111 -distort SRT 0 +repage \
+    -quality 95 build/jacket/front-stones.jpg
+fi
+
+job=jacket-$style-vol$vol
+[[ $guides == 1 ]] && job=$job-guides
+lualatex -interaction=nonstopmode -output-directory=build/jacket -jobname=$job \
+  "\def\razvol{$vol}\def\razspine{$spine}\def\razstyle{$style}\def\razguides{$guides}\input{hardcover/jacket/jacket.tex}" \
+  > build/jacket/$job.stdout 2>&1 || { print "LuaLaTeX failed. See build/jacket/$job.log"; grep -n -A6 '^!' build/jacket/$job.log | head -30; return 1 }
+
+f=build/jacket/$job.pdf
+n=$(pdfinfo $f | awk '/^Pages/{print $2}')
+w=$(pdfinfo $f | awk '/^Page size/{print $3}')
+h=$(pdfinfo $f | awk '/^Page size/{print $5}')
+notemb=$(pdffonts $f | awk 'NR>2 && $(NF-4)!="yes"' | wc -l | tr -d ' ')
+fail=0
+ok() { if [[ $2 == 1 ]]; then print "  ok    $1"; else print "  FAIL  $1"; fail=1; fi }
+print "Jacket $style, volume $vol, $pages pages, spine $spine in"
+ok "one page ($n)" $(( n == 1 ))
+ok "size $w x $h pt is the template size $tw x $th pt" $(( (w-tw)*(w-tw) < 1.0 && (h-th)*(h-th) < 1.0 ))
+ok "all fonts embedded" $(( notemb == 0 ))
+ok "no LaTeX errors" $(( $(grep -c '^!' build/jacket/$job.log || true) == 0 ))
+ok "no missing characters" $(( $(grep -c 'Missing character' build/jacket/$job.log || true) == 0 ))
+pdftoppm -r 60 -png -singlefile $f build/jacket/$job
+print "  preview: build/jacket/$job.png"
+return $fail

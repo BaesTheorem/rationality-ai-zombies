@@ -1,0 +1,50 @@
+% Style "bayes". A white jacket with Bayes's Theorem as the book writes it in
+% "An Intuitive Explanation of Bayes's Theorem" (Book III).
+\definecolor{jbg}{HTML}{FFFFFF}
+\definecolor{jfg}{HTML}{111111}
+\definecolor{jdim}{HTML}{6B6B6B}
+\definecolor{jacc}{HTML}{D3321D}
+\newcommand\jtext{\firalight}
+\newcommand\jhead{\fira\bfseries}
+\input{hardcover/jacket/common.tex}
+\fill[jbg] (0,0) rectangle (\W,9.75);
+\newcommand\NOT{\raisebox{0.05em}{¬}}
+
+% ---- front cover
+\node[anchor=base west,text=jfg] at (\xfc+0.55,8.3)
+  {\fira\bfseries\fontsize{40}{40}\selectfont Rationality};
+\node[anchor=base west,text=jfg] at (\xfc+0.57,7.82)
+  {\firalight\fontsize{18}{18}\selectfont From AI to Zombies};
+\node[anchor=base west,text=jfg] at (\xfc+0.55,5.55)
+  {\firalight\fontsize{30}{30}\selectfont P(A|X)\enspace=};
+\draw[jfg,line width=1.1pt] (\xfc+0.55,4.62) -- (\xfc+4.72,4.62);
+\node[anchor=base west,text=jfg] at (\xfc+0.55,4.84)
+  {\firalight\fontsize{21.5}{21.5}\selectfont P(X|A)\,×\,P(A)};
+\node[anchor=base west,text=jfg] at (\xfc+0.55,4.12)
+  {\firalight\fontsize{21.5}{21.5}\selectfont
+   P(X|A)\,×\,P(A)\;+\;P(X|\NOT A)\,×\,P(\NOT A)};
+\node[anchor=base west,text=jacc] at (\xfc+0.5,0.85)
+  {\firalight\fontsize{120}{120}\selectfont \volarabic};
+\node[anchor=base east,text=jfg] at (\xfc+5.62,0.87)
+  {\fira\fontsize{13}{13}\selectfont Eliezer Yudkowsky};
+
+% ---- spine
+\node[anchor=base,text=jfg] at (\xspc,8.4)
+  {\fira\bfseries\fontsize{15}{15}\selectfont Rationality};
+\node[anchor=base,text=jfg] at (\xspc,8.12)
+  {\firalight\fontsize{8.6}{8.6}\selectfont From AI to Zombies};
+\node[anchor=base,text=jacc] at (\xspc,4.7)
+  {\firalight\fontsize{76}{76}\selectfont \volarabic};
+\node[anchor=base,text=jfg] at (\xspc,4.25)
+  {\fira\fontsize{9}{9}\selectfont \volbooks};
+\node[anchor=base,text=jfg] at (\xspc,1.0)
+  {\fira\fontsize{10.5}{10.5}\selectfont Yudkowsky};
+
+% ---- back cover
+\node[anchor=west,text width=4.5in,align=left,text=jfg] at (4.3,5.6) {%
+  \firalight\fontsize{17}{26}\selectfont\raggedright\hyphenpenalty=10000 \backquote\par\vskip 16pt
+  {\fira\bfseries\fontsize{8}{11}\selectfont\hyphenpenalty=10000 \backquotesource}};
+
+% ---- flaps
+\flapblurb{\xffc}
+\flapset{\xbfc}

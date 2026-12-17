@@ -1,0 +1,29 @@
+% Rationality: From AI to Zombies, two-volume 6 x 9 in hardcover.
+% One run sets the two volumes with continuous page numbers.
+% Build from the repository root: bin/build-hardcover
+\documentclass{razbook}
+\begin{document}
+\razsaveoutline{toc}
+
+\razvolume{I}{toc}{Map and Territory\\ How to Actually Change Your Mind\\
+  The Machine in the Ghost}
+\razcontents{toc}
+\razoutline{Volume II}{to2}
+\clearpage\razsplitmark{textI}% bin/check-text reads the text from this page on
+\input{front_text.tex}
+\razbody
+\input{map_and_territory.tex}
+\input{change_mind.tex}
+\input{machine_in_ghost.tex}
+
+\razvolume{II}{to2}{Mere Reality\\ Mere Goodness\\ Becoming Stronger}
+\razcontents{to2}
+\razsavedoutline{Volume I}
+\razbody\razsplitmark{textII}%
+\input{mere_reality.tex}
+\input{mere_goodness.tex}
+\input{becoming_stronger.tex}
+\razbackmatter
+\input{bibliography.tex}
+\razend
+\end{document}

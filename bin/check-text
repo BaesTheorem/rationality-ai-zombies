@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Compare the text of the hardcover PDFs with the upstream one-column PDF.
+
+    bin/check-text [design] [--omit-page N]
+
+The two layouts come from the same source files. Thus the pages of the two
+volumes must show the same letters and digits as the pages of the upstream
+layout, each one the same number of times. The check finds text that the new
+class drops, prints two times, or prints with a wrong character.
+
+The script builds the upstream PDF when it is older than the source. It reads
+each PDF with pdftotext, without the running heads and the page numbers, and
+without the pages before the Preface. It then counts each letter and digit.
+The differences that it expects are the words "Part" and "Chapter" in the
+upstream headings, the word "Book" in the hardcover headings, and the page
+numbers that \\pageref prints.
+
+--omit-page N removes page N of Volume II from the count. Use it to see that
+the check fails when text is missing.
+"""
+import collections
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TINYTEX = Path.home() / "Library/TinyTeX/bin/universal-darwin"
+UPSTREAM = "rationality_from_ai_to_zombies"
+SOURCES = [
+    "front_text.tex", "map_and_territory.tex", "change_mind.tex",
+    "machine_in_ghost.tex", "mere_reality.tex", "mere_goodness.tex",
+    "becoming_stronger.tex", "bibliography.tex",
+]
+# Crop boxes in points from the top left corner: x, y, width, height.
+# pdftotext keeps a character when its baseline is in the box.
+CROP_UPSTREAM = (0, 115, 612, 573)   # letter page, head at 106, foot at 702
+CROP_HARDCOVER = (0, 55, 432, 542)   # 6 x 9 in page, head at 47, foot at 605
+
+
+def environment():
+    env = dict(os.environ)
+    if TINYTEX.is_dir():
+        env["PATH"] = f"{TINYTEX}:{env['PATH']}"
+    return env
+
+
+def build_upstream():
+    out = ROOT / "build/baseline"
+    pdf = out / f"{UPSTREAM}.pdf"
+    deps = [ROOT / f for f in SOURCES + ["front.tex", "macros.tex", f"{UPSTREAM}.tex"]]
+    if pdf.exists() and all(pdf.stat().st_mtime > d.stat().st_mtime for d in deps):
+        return out
+    out.mkdir(parents=True, exist_ok=True)
+    for run in (1, 2, 3):
+        print(f"LuaLaTeX run {run} (upstream one-column layout)")
+        result = subprocess.run(
+            ["lualatex", "-interaction=nonstopmode", f"-output-directory={out}",
+             f"{UPSTREAM}.tex"],
+            cwd=ROOT, env=environment(), stdout=subprocess.DEVNULL)
+        if result.returncode != 0:
+            sys.exit(f"The upstream build failed. See {out / (UPSTREAM + '.log')}")
+    return out
+
+
+def page_text(pdf, first, last, crop):
+    x, y, width, height = crop
+    result = subprocess.run(
+        ["pdftotext", "-r", "72", "-x", str(x), "-y", str(y), "-W", str(width),
+         "-H", str(height), "-f", str(first), "-l", str(last), "-enc", "UTF-8",
+         str(pdf), "-"],
+        check=True, capture_output=True)
+    return result.stdout.decode("utf-8")
+
+
+# The source has no Greek letters. A math font can give a capital in a small
+# size the code of the Greek capital that has the same shape (Alpha for A).
+SAME_SHAPE = str.maketrans("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX")
+
+
+def normal(text):
+    return unicodedata.normalize("NFKC", text).translate(SAME_SHAPE).casefold()
+
+
+def letters(text):
+    return collections.Counter(c for c in normal(text) if c.isalnum())
+
+
+def words(text):
+    text = normal(text)
+    hyphens = "[-\u00ad\u2010\u2011]"
+    text = re.sub(hyphens + r"\s*\n\s*", "", text)
+    text = re.sub(r"(?<=\w)" + hyphens + r"(?=\w)", "", text)
+    return collections.Counter(re.findall(r"[^\W_]+", text))
+
+
+def labels(aux):
+    """Page number of each \\label, as the aux file records it."""
+    found = re.findall(r"\\newlabel\{([^}]*)\}\{\{[^{}]*\}\{([^{}]*)\}",
+                       aux.read_text(encoding="utf-8", errors="replace"))
+    return dict(found)
+
+
+def expected(upstream_aux, hardcover_aux):
+    """Words that only one of the two layouts prints."""
+    source = "".join((ROOT / f).read_text(encoding="utf-8") for f in SOURCES)
+    upstream = ["part"] * source.count("\\part{") + ["chapter"] * source.count("\\chapter{")
+    hardcover = ["book"] * source.count("\\part{")
+    up_pages, hard_pages = labels(upstream_aux), labels(hardcover_aux)
+    for name in re.findall(r"\\pageref\{([^}]*)\}", source):
+        upstream.append(up_pages[name])
+        hardcover.append(hard_pages[name])
+    return " ".join(upstream), " ".join(hardcover)
+
+
+def difference(a, b):
+    return {k: a[k] - b[k] for k in set(a) | set(b) if a[k] != b[k]}
+
+
+def main():
+    args = sys.argv[1:]
+    omit = None
+    if "--omit-page" in args:
+        at = args.index("--omit-page")
+        omit = int(args[at + 1])
+        del args[at:at + 2]
+    design = args[0] if args else "garamond"
+    hard = ROOT / f"build/hardcover-{design}"
+    log = (hard / f"raz-{design}.log").read_text(encoding="utf-8", errors="replace")
+    mark = {name: int(count) for name, count in re.findall(r"RAZSPLIT (\w+) (\d+)", log)}
+    missing = [m for m in ("volI", "textI", "volII", "textII", "end") if m not in mark]
+    if missing:
+        sys.exit(f"No page mark {missing} in the log. Run bin/build-hardcover {design} first.")
+
+    base = build_upstream()
+    toc = (base / f"{UPSTREAM}.toc").read_text(encoding="utf-8", errors="replace")
+    preface = int(re.search(r"\\contentsline \{section\}\{Preface\}\{(\d+)\}", toc).group(1))
+    pages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(
+        ["pdfinfo", str(base / f"{UPSTREAM}.pdf")], check=True, capture_output=True,
+        text=True).stdout).group(1))
+    up_text = page_text(base / f"{UPSTREAM}.pdf", preface, pages, CROP_UPSTREAM)
+    # The upstream table of contents ends on the page where the Preface starts.
+    heading = re.search(r"^Preface$", up_text.split("\f")[0], re.MULTILINE)
+    if heading is None:
+        sys.exit(f"Page {preface} of the upstream PDF has no Preface heading.")
+    up_text = up_text[heading.start():]
+
+    vol1, vol2 = hard / "rationality-vol1.pdf", hard / "rationality-vol2.pdf"
+    first2 = mark["textII"] - mark["volII"] + 1
+    last2 = mark["end"] - mark["volII"]
+    hard_text = page_text(vol1, mark["textI"] - mark["volI"] + 1,
+                          mark["volII"] - mark["volI"], CROP_HARDCOVER)
+    if not hard_text.lstrip().startswith("Preface"):
+        sys.exit("The text of Volume I does not start with the Preface.")
+    if omit is None:
+        hard_text += "\n" + page_text(vol2, first2, last2, CROP_HARDCOVER)
+    else:
+        print(f"Control: page {omit} of Volume II is not in the count.")
+        if omit > first2:
+            hard_text += "\n" + page_text(vol2, first2, omit - 1, CROP_HARDCOVER)
+        if omit < last2:
+            hard_text += "\n" + page_text(vol2, omit + 1, last2, CROP_HARDCOVER)
+
+    up_only, hard_only = expected(base / f"{UPSTREAM}.aux", hard / f"raz-{design}.aux")
+    up_letters, hard_letters = letters(up_text), letters(hard_text)
+    print(f"Upstream layout: {sum(up_letters.values()):,} letters and digits "
+          f"on pages {preface} to {pages}.")
+    print(f"Hardcover ({design}): {sum(hard_letters.values()):,} letters and digits "
+          f"in the two volumes.")
+    up_letters.subtract(letters(up_only))
+    hard_letters.subtract(letters(hard_only))
+    delta = difference(hard_letters, up_letters)
+    if not delta:
+        print("ok    the two layouts show the same letters and digits")
+        return 0
+
+    print("FAIL  letters and digits that the two layouts do not show the same "
+          "number of times\n      (hardcover count minus upstream count):")
+    for char, count in sorted(delta.items(), key=lambda item: -abs(item[1])):
+        print(f"        {char!r} U+{ord(char):04X} {count:+d}")
+    up_words, hard_words = words(up_text), words(hard_text)
+    up_words.subtract(words(up_only))
+    hard_words.subtract(words(hard_only))
+    word_delta = difference(hard_words, up_words)
+    print(f"      {len(word_delta)} words have a different count. The largest differences:")
+    for word, count in sorted(word_delta.items(), key=lambda item: (-abs(item[1]), item[0]))[:80]:
+        print(f"        {count:+5d}  {word}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

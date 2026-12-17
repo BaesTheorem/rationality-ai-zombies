@@ -1,0 +1,69 @@
+#!/bin/zsh
+# Build the two-volume hardcover interior and divide it into one PDF per volume.
+#
+#   bin/build-hardcover [design] [output folder]
+#
+# design: garamond (default), charter or libertinus.
+# The script runs LuaLaTeX until the page numbers are stable (maximum 4 runs),
+# divides the PDF at the volume marks, and checks the result against the
+# limits of the Lulu linen-wrap hardcover (6 x 9 in, 24 to 800 pages).
+emulate -L zsh
+setopt err_return pipe_fail
+here=${0:A:h}
+root=${here:h}
+cd $root
+[[ -d $HOME/Library/TinyTeX/bin/universal-darwin ]] && PATH=$HOME/Library/TinyTeX/bin/universal-darwin:$PATH
+design=${1:-garamond}
+out=${2:-build/hardcover-$design}
+job=raz-$design
+mkdir -p $out
+
+git describe --always > version.tex
+print >> version.tex
+git log -1 --format='format:%H \\%aD' >> version.tex
+
+sum_aux() { cat $out/$job.aux $out/$job.toc $out/$job.to2 2>/dev/null | md5 }
+last=none
+for pass in 1 2 3 4; do
+  print "LuaLaTeX run $pass ($design)"
+  TEXINPUTS="./hardcover//:" lualatex -interaction=nonstopmode \
+    -output-directory=$out -jobname=$job \
+    "\PassOptionsToClass{$design}{razbook}\input{hardcover/raz-hardcover.tex}" \
+    > $out/$job.stdout 2>&1 || { print "LuaLaTeX failed. See $out/$job.log"; grep -n -A6 '^!' $out/$job.log | head -40; return 1 }
+  now=$(sum_aux)
+  [[ $now == $last ]] && break
+  last=$now
+done
+[[ $now == $last ]] || print "WARNING: page numbers were not stable after 4 runs"
+
+log=$out/$job.log
+mark() { grep -o "RAZSPLIT $1 [0-9]*" $log | tail -1 | awk '{print $3}' }
+v1=$(mark volI); v2=$(mark volII); end=$(mark end)
+total=$(pdfinfo $out/$job.pdf | awk '/^Pages/{print $2}')
+[[ $end == $total ]] || print "WARNING: end mark $end is not the page count $total"
+qpdf $out/$job.pdf --pages . $((v1+1))-$v2 -- $out/rationality-vol1.pdf
+qpdf $out/$job.pdf --pages . $((v2+1))-$end -- $out/rationality-vol2.pdf
+
+fail=0
+check() { # text, condition result
+  if [[ $2 == ok ]]; then print "  ok    $1"; else print "  FAIL  $1"; fail=1; fi
+}
+print "\nChecks"
+for v in 1 2; do
+  f=$out/rationality-vol$v.pdf
+  n=$(pdfinfo $f | awk '/^Pages/{print $2}')
+  sizes=$(pdfinfo -f 1 -l $n $f | awk '/^Page.*size/{print $4"x"$6}' | sort -u | tr '\n' ' ')
+  notemb=$(pdffonts $f | awk 'NR>2 && $(NF-4)!="yes"' | wc -l | tr -d ' ')
+  check "volume $v: $n pages (24 to 800, even)" $([[ $n -ge 24 && $n -le 800 && $((n%2)) -eq 0 ]] && print ok || print no)
+  check "volume $v: every page is 432 x 648 pt ($sizes)" $([[ $sizes == "432x648 " ]] && print ok || print no)
+  check "volume $v: all fonts embedded" $([[ $notemb == 0 ]] && print ok || print no)
+done
+count() { grep -c "$1" $log || true }
+check "no LaTeX errors ($(count '^!'))" $([[ $(count '^!') == 0 ]] && print ok || print no)
+check "no undefined references ($(count 'Reference .* undefined'))" $([[ $(count 'Reference .* undefined') == 0 ]] && print ok || print no)
+check "no missing characters ($(count 'Missing character'))" $([[ $(count 'Missing character') == 0 ]] && print ok || print no)
+wide=$(grep 'Overfull \\hbox' $log | awk -F'[(p]' '{ if ($2+0 > 2) n++ } END {print n+0}')
+check "no line more than 2 pt too wide ($wide)" $([[ $wide == 0 ]] && print ok || print no)
+
+print "\nVolume I: $((v2-v1)) pages. Volume II: $((end-v2)) pages. Total: $total."
+return $fail
